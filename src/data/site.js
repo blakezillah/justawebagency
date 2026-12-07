@@ -15,6 +15,15 @@ export const CONTACT = {
   responseTime: "within one business day",
 };
 
+/** Business mailing address (a PO box). Never put a street address here. */
+export const MAILING = {
+  box: "873594",
+  city: "Vancouver",
+  region: "WA",
+  zip: "98687-3594",
+  line: "PO Box 873594, Vancouver, WA 98687-3594",
+};
+
 /** Pricing. Changing a number here changes the public price, so only with Blake's yes. */
 export const PRICING = {
   site: 1000,

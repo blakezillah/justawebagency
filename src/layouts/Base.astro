@@ -16,7 +16,7 @@
  */
 import "../styles/global.css";
 
-import { CONTACT, PRICING } from "../data/site.js";
+import { CONTACT, MAILING, PRICING } from "../data/site.js";
 
 interface Props {
   title: string;
@@ -85,9 +85,10 @@ const jsonLd = {
       paymentAccepted: "Venmo, Zelle",
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Vancouver",
-        addressRegion: "WA",
-        postalCode: "98683",
+        postOfficeBoxNumber: MAILING.box,
+        addressLocality: MAILING.city,
+        addressRegion: MAILING.region,
+        postalCode: MAILING.zip,
         addressCountry: "US",
       },
       areaServed: [

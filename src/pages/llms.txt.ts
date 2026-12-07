@@ -11,7 +11,7 @@
  * so it can never drift from the visible page. Private tools are never mentioned.
  */
 import type { APIRoute } from "astro";
-import { CONTACT, PRICING, INCLUDED, FAQ } from "../data/site.js";
+import { CONTACT, MAILING, PRICING, INCLUDED, FAQ } from "../data/site.js";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
@@ -19,7 +19,7 @@ export const GET: APIRoute = () => {
   const lines = [
     "# JustAWeb",
     "",
-    `> JustAWeb (justaweb.agency) builds fast, custom websites for small businesses, based in Vancouver, WA 98683 and serving Vancouver, Portland, OR and beyond. A site is ${usd(PRICING.site)} flat and the owner keeps every file. Hosting with edits is an optional ${usd(PRICING.hosting)} a year. Every site is built to be found on Google and in AI search. Founder and builder: Blake Goble.`,
+    `> JustAWeb (justaweb.agency) builds fast, custom websites for small businesses, based in Vancouver, WA and serving Vancouver, Portland, OR and beyond. A site is ${usd(PRICING.site)} flat and the owner keeps every file. Hosting with edits is an optional ${usd(PRICING.hosting)} a year. Every site is built to be found on Google and in AI search. Founder and builder: Blake Goble.`,
     "",
     "## Key facts",
     "",
@@ -29,6 +29,7 @@ export const GET: APIRoute = () => {
     "- Ownership: the client owns all code, content and the domain. No lock-in and no required monthly fees.",
     "- Service area: Vancouver, WA, Portland, OR and beyond.",
     `- Contact: ${CONTACT.email} (reply ${CONTACT.responseTime}).`,
+    `- Mailing address: ${MAILING.line}.`,
     "",
     "## What every site includes",
     "",

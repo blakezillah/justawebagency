@@ -14,7 +14,7 @@
  *  - Every JSON-LD block parses; the homepage graph has WebSite, ProfessionalService,
  *    Person and FAQPage nodes with the required fields, and every {"@id"} reference
  *    resolves to a node in the graph.
- *  - Offer prices equal PRICING in src/data/site.js; the address is Vancouver, WA 98683.
+ *  - Offer prices equal PRICING in src/data/site.js; the address is MAILING (a PO box).
  *  - FAQPage questions and answers equal the visible <details> FAQ, word for word.
  *  - Canonicals are the clean URLs; noindex pages and private tools are marked noindex.
  *  - sitemap.xml lists exactly the public pages; robots.txt names every AI crawler,
@@ -29,7 +29,7 @@
  * Usage: node scripts/check-seo.mjs   (from the repo root, after astro build)
  */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { PRICING, FAQ, CONTACT } from "../src/data/site.js";
+import { PRICING, FAQ, CONTACT, MAILING } from "../src/data/site.js";
 
 const DIST = new URL("../dist/", import.meta.url);
 const SITE = "https://justaweb.agency";
@@ -92,8 +92,8 @@ if (ld) {
     }
     if (biz.email !== CONTACT.email) fail("ProfessionalService.email does not match CONTACT.email");
     const a = biz.address || {};
-    if (a.addressLocality !== "Vancouver" || a.addressRegion !== "WA" || a.postalCode !== "98683" || a.streetAddress) {
-      fail("address must be Vancouver, WA 98683 with no street address");
+    if (a.postOfficeBoxNumber !== MAILING.box || a.addressLocality !== MAILING.city || a.addressRegion !== MAILING.region || a.postalCode !== MAILING.zip || a.streetAddress) {
+      fail(`address must be ${MAILING.line} with no street address`);
     }
     const prices = (biz.makesOffer || []).map((o) => Number(o.price)).sort((x, y) => x - y);
     const want = [PRICING.hosting, PRICING.site].sort((x, y) => x - y);
@@ -158,7 +158,7 @@ if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) fail("robots.txt does not 
 // ---- llms.txt --------------------------------------------------------------------
 const llms = read("llms.txt");
 if (!llms.startsWith("# JustAWeb")) fail("llms.txt must start with '# JustAWeb'");
-for (const want of [`$${PRICING.site.toLocaleString("en-US")}`, `$${PRICING.hosting}`, CONTACT.email, "98683"]) {
+for (const want of [`$${PRICING.site.toLocaleString("en-US")}`, `$${PRICING.hosting}`, CONTACT.email, MAILING.line]) {
   if (!llms.includes(want)) fail(`llms.txt missing ${want}`);
 }
 if (/intake|contract\.html|audit-results/i.test(llms)) fail("llms.txt mentions a private tool");

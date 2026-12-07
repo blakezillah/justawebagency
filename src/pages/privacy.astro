@@ -16,9 +16,9 @@
 import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { CONTACT } from "../data/site.js";
+import { CONTACT, MAILING } from "../data/site.js";
 
-const UPDATED = "September 25, 2026";
+const UPDATED = "December 7, 2026";
 const mail = `mailto:${CONTACT.email}`;
 ---
 <Base
@@ -119,7 +119,7 @@ const mail = `mailto:${CONTACT.email}`;
       <p>If we change this policy, we will update it here and change the date at the top.</p>
 
       <h2>Contact</h2>
-      <p>Questions about privacy? Email <a href={mail}>{CONTACT.email}</a>.</p>
+      <p>Questions about privacy? Email <a href={mail}>{CONTACT.email}</a> or write to JustAWeb, {MAILING.line}.</p>
     </article>
   </main>
   <Footer />

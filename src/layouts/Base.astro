@@ -244,6 +244,25 @@ const jsonLd = {
           currency: "USD",
         });
       }
+      /**
+       * Count the other ways a visitor reaches out, as GA4 events (added 2026-12-12 after
+       * the SEO audit found only the form was tracked, so email leads were invisible).
+       *  - email_click: any mailto: link (header, footer, contact section, guides).
+       *  - cta_click:   any "Start my website" style link to the contact form (#start).
+       * Mark email_click as a key event in GA4 to count it as a conversion. It is NOT sent
+       * to Google Ads: that needs its own conversion label, which only the Ads account
+       * can create. Clicks load gtag.js (first interaction) and the queued event replays.
+       */
+      document.addEventListener("click", function (e) {
+        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        var href = a.getAttribute("href") || "";
+        if (href.indexOf("mailto:") === 0) {
+          gtag("event", "email_click", { link_location: a.closest("footer") ? "footer" : a.closest("header") ? "header" : "page", page_path: location.pathname });
+        } else if (/(^|\/)#start$/.test(href)) {
+          gtag("event", "cta_click", { link_text: (a.textContent || "").trim().slice(0, 40), page_path: location.pathname });
+        }
+      }, true);
     </script>
   </head>
   <body>

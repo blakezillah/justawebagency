@@ -1,0 +1,137 @@
+---
+/**
+ * Layout for a guide page (see src/data/guides.js).
+ *
+ * WHY: each guide answers one question. The answer comes first, in a short paragraph an
+ * AI tool or a featured snippet can quote as is, and the rest of the page backs it up.
+ * Every guide ends in the same call to action, so a reader who is convinced can act.
+ *
+ * HOW: static HTML only, no scripts. Structured data (WebPage and FAQPage) is passed to
+ * Base through its `schema` prop, built from the same objects the page renders, so the
+ * markup and the visible text cannot drift apart (scripts/check-seo.mjs also checks it).
+ */
+import Base from "./Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { GUIDES, guideUrl } from "../data/guides.js";
+import { COMPARE, STEPS, WORK, CONTACT } from "../data/site.js";
+
+const { guide } = Astro.props;
+const SITE = "https://justaweb.agency";
+const url = `${SITE}${guideUrl(guide)}`;
+const nearby = WORK.filter((w) => w.tags.some((t) => /, (WA|OR)$/.test(t)));
+const others = GUIDES.filter((g) => g.slug !== guide.slug);
+
+const schema = [
+  {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: guide.h1,
+    description: guide.description,
+    inLanguage: "en-US",
+    isPartOf: { "@id": `${SITE}/#website` },
+    about: { "@id": `${SITE}/#business` },
+    author: { "@id": `${SITE}/#blake` },
+  },
+  {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    mainEntity: guide.faq.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+<Base title={guide.title} description={guide.description} schema={schema}>
+  <Header />
+  <main id="main" class="section">
+    <article class="wrap guide">
+      <p class="eyebrow">{guide.eyebrow}</p>
+      <h1>{guide.h1}</h1>
+      <p class="lede guide__answer">{guide.answer}</p>
+
+      {guide.sections.map((s) => (
+        <section class="guide__sec">
+          <h2>{s.h}</h2>
+          {s.p && s.p.map((t) => <p>{t}</p>)}
+          {s.source && <p class="guide__src"><a href={s.source} rel="noopener" target="_blank">Read the survey</a></p>}
+          {s.ul && <ul>{s.ul.map((t) => <li>{t}</li>)}</ul>}
+          {s.compare && (
+            <ul>
+              {COMPARE.rows.map((r) => (
+                <li><strong>{r.label}.</strong> {COMPARE.columns.map((c, i) => `${c}: ${r.values[i]}`).join(". ")}.</li>
+              ))}
+            </ul>
+          )}
+          {s.steps && (
+            <ol>
+              {STEPS.map((st) => <li><strong>{st.title}.</strong> {st.body}</li>)}
+            </ol>
+          )}
+          {s.workNearby && (
+            <>
+              <p>Real sites for local owners, live today:</p>
+              <ul>
+                {nearby.map((w) => (
+                  <li><a href={w.url} rel="noopener" target="_blank">{w.name}</a> ({w.tags.filter((t) => /, (WA|OR)$/.test(t)).join(", ")}). {w.blurb}</li>
+                ))}
+              </ul>
+              <p>More recent work is on the <a href="/#work">home page</a>.</p>
+            </>
+          )}
+        </section>
+      ))}
+
+      <section class="guide__sec">
+        <h2>Common questions</h2>
+        {guide.faq.map((f) => (
+          <div class="guide__qa">
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+      </section>
+
+      <aside class="guide__cta" aria-labelledby="g-cta">
+        <h2 id="g-cta">Ready to talk about your site?</h2>
+        <p>Tell me about your business with the short form, or email <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>. I reply within one business day, and a quick call is free.</p>
+        <a class="btn" href="/#start">Start my website <span class="arrow" aria-hidden="true">→</span></a>
+      </aside>
+
+      <nav class="guide__more" aria-label="More guides">
+        <h2>More guides</h2>
+        <ul>
+          {others.map((g) => <li><a href={guideUrl(g)}>{g.h1}</a></li>)}
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/#faq">Frequently asked questions</a></li>
+        </ul>
+      </nav>
+    </article>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .guide { max-width: 760px; }
+  .guide h1 { font-size: clamp(2.125rem, 1.5rem + 3vw, 3.125rem); }
+  .guide__answer { margin-top: 24px; }
+  .guide__sec h2, .guide__more h2, .guide__cta h2 { margin-top: 44px; font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem); }
+  .guide p { margin-top: 14px; color: var(--ink-2); }
+  .guide ul, .guide ol { margin: 14px 0 0; padding-left: 1.25em; display: grid; gap: 10px; color: var(--ink-2); }
+  .guide strong { color: var(--ink); }
+  .guide a:not(.btn) { color: var(--accent); font-weight: 600; }
+  .guide__qa { margin-top: 20px; }
+  .guide__qa h3 { font-size: 1.125rem; }
+  .guide__qa p { margin-top: 8px; }
+  .guide__src { margin-top: 6px; }
+  .guide__cta {
+    margin-top: 48px; padding: var(--pad-card); border-radius: var(--radius-lg);
+    background: var(--surface); border: 1px solid var(--line);
+  }
+  .guide__cta h2 { margin-top: 0; }
+  .guide__cta .btn { margin-top: 18px; }
+  .guide__more ul { list-style: none; padding-left: 0; }
+</style>

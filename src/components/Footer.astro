@@ -8,6 +8,7 @@
  * the PO box (MAILING in site.js), never a street address, as Blake asked. Keep the two in step.
  */
 import Icon from "./Icon.astro";
+import { GUIDES, guideUrl } from "../data/guides.js";
 import { CONTACT, MAILING } from "../data/site.js";
 
 const year = new Date().getFullYear();
@@ -26,6 +27,7 @@ const year = new Date().getFullYear();
         <li><a href="/#pricing">Pricing</a></li>
         <li><a href="/#faq">FAQ</a></li>
         <li><a href="/privacy">Privacy</a></li>
+        {GUIDES.map((g) => <li><a href={guideUrl(g)}>{g.short}</a></li>)}
         <li><a class="footer__mail" href={`mailto:${CONTACT.email}`}><Icon name="Mail" size={16} /> {CONTACT.email}</a></li>
       </ul>
     </nav>

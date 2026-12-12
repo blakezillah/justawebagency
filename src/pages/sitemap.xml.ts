@@ -10,9 +10,10 @@
  * page's canonical tag uses), so the sitemap and canonicals always agree.
  */
 import type { APIRoute } from "astro";
+import { GUIDES, guideUrl } from "../data/guides.js";
 
 /** Public, indexable pages. Add a line here when a new public page ships. */
-export const PAGES = ["/", "/privacy"];
+export const PAGES = ["/", "/privacy", ...GUIDES.map(guideUrl)];
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL("https://justaweb.agency");

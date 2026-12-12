@@ -40,6 +40,7 @@ export const GUIDES = [
     sections: [
       {
         h: `What the ${usd(PRICING.site)} covers`,
+        rich: "included",
         p: ["One flat price for a finished site, built for your business rather than dropped into a template:"],
         ul: [
           "Custom design for your business",
@@ -54,6 +55,7 @@ export const GUIDES = [
       {
         h: "What can cost extra",
         id: "extra",
+        cards: ["Optional hosting", "Bigger projects"],
         p: [
           `Optional hosting is ${usd(PRICING.hosting)} a year, billed once a year, cancel anytime. It includes changes whenever you need them, and you can also host the site anywhere you like.`,
           "WordPress sites, online stores and anything bigger than a small business site get a custom quote.",
@@ -69,7 +71,7 @@ export const GUIDES = [
         ],
       },
     ],
-    faq: faq("Do I have to pay every month?", "How do payments work?", "How long does it take?"),
+    faq: faq("What does $1,000 cover?", "Do I have to pay every month?", "How do payments work?", "Can I make changes myself later?", "What do I need to provide?", "How long does it take?"),
   },
   {
     slug: "do-i-need-a-website-if-i-have-a-facebook-page",
@@ -84,6 +86,7 @@ export const GUIDES = [
     sections: [
       {
         h: "What a Facebook page does well",
+        keep: true,
         p: [
           "It is quick to set up, easy to update from your phone, and some of your customers already spend time there. Keep it. A page and a website work well together.",
         ],
@@ -112,8 +115,11 @@ export const GUIDES = [
           "No required monthly fees",
         ],
       },
+      { h: "How it works", steps: true },
     ],
     faq: faq(
+      "Do I have to pay every month?",
+      "How long does it take?",
       "What is AI search, and why does it matter to a small business?",
       "Can you guarantee my business shows up in AI answers?",
       "What do I need to provide?"
@@ -133,6 +139,7 @@ export const GUIDES = [
       { h: "Recent work near you", id: "work", workNearby: true },
       {
         h: "What every site includes",
+        rich: "included",
         ul: [
           "Custom design, made for your business",
           "Built for phones first, and fast",
@@ -149,10 +156,11 @@ export const GUIDES = [
       {
         h: "Where I work",
         id: "where",
+        places: true,
         p: ["Vancouver, WA, Portland, OR and beyond. Start with the short form or an email, and a quick call is free."],
       },
     ],
-    faq: faq("How long does it take?", "I don't have a domain yet. Can you help?", "Do you do WordPress or online stores?"),
+    faq: faq("What does $1,000 cover?", "How long does it take?", "What do I need to provide?", "I don't have a domain yet. Can you help?", "Do you do WordPress or online stores?"),
   },
 ];
 

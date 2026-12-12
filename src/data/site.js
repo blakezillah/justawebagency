@@ -76,6 +76,14 @@ export const WORK = [
     tags: ["Software", "E-commerce"],
     blurb: "Our in-house desktop app for freelancers. A multi-page marketing site with docs, pricing and a checkout flow.",
   },
+  {
+    key: "overgrown",
+    name: "Overgrown",
+    url: "https://overgrown.rest",
+    kind: "Our own product",
+    tags: ["Mobile game", "iPhone and iPad"],
+    blurb: "A calm puzzle game for iPhone and iPad, coming soon to the App Store. The launch site lets you play a real garden in the browser, collects launch-day emails and states plainly how little data it keeps.",
+  },
 ];
 
 /** The owner problems the page speaks to, in the owner's own words. `icon` is a Lucide export name (see components/Icon.astro). */

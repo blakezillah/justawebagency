@@ -8,6 +8,9 @@
 
 # Security headers for every page (added after the 2026-11-06 site audit flagged 5 missing).
 # HSTS is already sent by Netlify. The CSP allowlist matches what the site really loads:
+#  - Cloudflare Web Analytics beacon (static.cloudflareinsights.com, reports to
+#    cloudflareinsights.com): Cloudflare fronts the site and injects it; without these
+#    two hosts the browser logs a CSP error on every page (2026-12-12 audit).
 #  - Google tag (GA4 + Google Ads): script, beacons, and the Ads conversion iframe, per
 #    Google's published CSP guidance for gtag.js.
 #  - contract.html: signature_pad (jsDelivr), EmailJS (jsDelivr script, api.emailjs.com
@@ -20,7 +23,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com https://www.googleadservices.com https://www.google.com https://googleads.g.doubleclick.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://*.google.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://api.emailjs.com; frame-src https://td.doubleclick.net https://www.googletagmanager.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://*.googletagmanager.com https://www.googleadservices.com https://www.google.com https://googleads.g.doubleclick.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://*.google.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://api.emailjs.com; frame-src https://td.doubleclick.net https://www.googletagmanager.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"

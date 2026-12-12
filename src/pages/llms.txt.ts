@@ -12,6 +12,7 @@
  */
 import type { APIRoute } from "astro";
 import { CONTACT, MAILING, PRICING, INCLUDED, FAQ } from "../data/site.js";
+import { GUIDES, guideUrl } from "../data/guides.js";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
@@ -34,6 +35,10 @@ export const GET: APIRoute = () => {
     "## What every site includes",
     "",
     ...INCLUDED.map((f) => `- ${f.title}: ${f.body}`),
+    "",
+    "## Guides",
+    "",
+    ...GUIDES.map((g) => `- [${g.h1}](https://justaweb.agency${guideUrl(g)}): ${g.answer}`),
     "",
     "## FAQ",
     "",

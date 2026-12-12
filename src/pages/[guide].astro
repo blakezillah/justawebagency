@@ -1,0 +1,19 @@
+---
+/**
+ * Guide pages at /<slug>, one per entry in src/data/guides.js.
+ *
+ * WHY: a page per real question ("how much does a small business website cost", "do I
+ * need a website if I have a Facebook page", and the local page for Vancouver and
+ * Portland) gives Google and AI search something specific to cite, which the single
+ * homepage could not. Static pages explicitly named in src/pages (privacy, thank-you and
+ * so on) take priority over this route.
+ */
+import Guide from "../layouts/Guide.astro";
+import { GUIDES } from "../data/guides.js";
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({ params: { guide: guide.slug }, props: { guide } }));
+}
+const { guide } = Astro.props;
+---
+<Guide guide={guide} />

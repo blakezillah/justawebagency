@@ -30,6 +30,7 @@
  */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { PRICING, FAQ, CONTACT, MAILING } from "../src/data/site.js";
+import { GUIDES, guideUrl } from "../src/data/guides.js";
 
 const DIST = new URL("../dist/", import.meta.url);
 const SITE = "https://justaweb.agency";
@@ -136,10 +137,37 @@ for (const p of ["intake.html", "contract.html", "audit-results.html"]) {
   if (!/<meta name="robots" content="noindex/i.test(read(p))) fail(`${p} (private tool) must carry a noindex meta tag`);
 }
 
+// ---- Guide pages (src/data/guides.js) ----------------------------------------------
+for (const g of GUIDES) {
+  const file = `${g.slug}.html`;
+  const html = read(file);
+  const url = `${SITE}${guideUrl(g)}`;
+  if (canonicalOf(html) !== url) fail(`${file}: canonical is ${canonicalOf(html)}, want ${url}`);
+  if (/<meta name="robots" content="noindex/.test(html)) fail(`${file} is noindex`);
+  const t = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+  if (!t || t.length > 70) fail(`${file}: title missing or over 70 characters (${t.length})`);
+  const d = decode((html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "");
+  if (d.length < 70 || d.length > 175) fail(`${file}: meta description is ${d.length} characters, want 70 to 175`);
+  if ((html.match(/<h1[ >]/g) || []).length !== 1) fail(`${file}: needs exactly one h1`);
+  const body = text(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ""));
+  if (body.includes("\u2014")) fail(`${file}: em dash in copy`);
+  if (!body.includes(g.answer)) fail(`${file}: the opening answer is not on the page`);
+  const lds = jsonLd(html, file);
+  const graph = (lds[0] && lds[0]["@graph"]) || [];
+  const page = graph.find((n) => n["@type"] === "WebPage");
+  const faqNode = graph.find((n) => n["@type"] === "FAQPage");
+  if (!page || page.url !== url) fail(`${file}: WebPage node missing or wrong url`);
+  if (!faqNode || faqNode.mainEntity.length !== g.faq.length) fail(`${file}: FAQPage node missing or wrong size`);
+  for (const f of g.faq) if (!body.includes(f.a)) fail(`${file}: FAQ answer for "${f.q}" is not on the page`);
+  const ids = new Set(graph.map((n) => n["@id"]).filter(Boolean));
+  for (const r of refs(graph)) if (!ids.has(r)) fail(`${file}: JSON-LD reference ${r} does not resolve`);
+  if (!home.includes(`href="${guideUrl(g)}"`)) fail(`homepage does not link to ${guideUrl(g)} (footer link missing)`);
+}
+
 // ---- sitemap.xml -----------------------------------------------------------------
 const sitemap = read("sitemap.xml");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-for (const want of [`${SITE}/`, `${SITE}/privacy`]) if (!locs.includes(want)) fail(`sitemap missing ${want}`);
+for (const want of [`${SITE}/`, `${SITE}/privacy`, ...GUIDES.map((g) => `${SITE}${guideUrl(g)}`)]) if (!locs.includes(want)) fail(`sitemap missing ${want}`);
 for (const l of locs) if (/intake|contract|audit|thank-you/.test(l)) fail(`sitemap lists a private or noindex page: ${l}`);
 
 // ---- robots.txt ------------------------------------------------------------------

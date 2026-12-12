@@ -1,0 +1,763 @@
+---
+/**
+ * Landing layout for the three paid-search pages (see src/data/guides.js, `landing`).
+ *
+ * WHY: these pages receive ad clicks, so they have one job: turn a person who just
+ * searched a specific question into someone who writes to Blake. Compared with the old
+ * plain guide layout this one
+ *   - drops the site navigation (header is the logo, the email and ONE button), because
+ *     every extra link is a way to leave;
+ *   - opens with a hero that shows the answer instead of only stating it: real sites in a
+ *     browser and phone frame (local), an itemized receipt (cost), or "rented vs owned"
+ *     (Facebook), all built from the homepage's own design pieces;
+ *   - puts the form on the page itself, with the same fields, form name and Google Ads
+ *     conversion as the homepage form, so a visitor never has to leave to convert;
+ *   - keeps a sticky Start button on phones, where most local searches happen.
+ *
+ * HOW: static HTML, one tiny inline script (theme toggle, same storage key as the
+ * homepage) and the form-submit conversion (same as components/Contact.astro). Every
+ * fact on the page comes from site.js or guides.js, so the SEO checks (opening answer,
+ * FAQ text, structured data) still hold. Motion is CSS only, honours reduced motion, and
+ * uses the shared .reveal classes from global.css.
+ *
+ * TRACKING: any link to "#start" fires the cta_click event and any mailto: link fires
+ * email_click (Base.astro), and the form fires the Google Ads lead conversion.
+ */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Base from "./Base.astro";
+import Icon from "../components/Icon.astro";
+import blakePhoto from "../assets/blake.jpg";
+import { GUIDES, guideUrl } from "../data/guides.js";
+import { COMPARE, STEPS, WORK, CONTACT, MAILING, PRICING, AI_SEARCH } from "../data/site.js";
+
+const { guide } = Astro.props;
+const SITE = "https://justaweb.agency";
+const url = `${SITE}${guideUrl(guide)}`;
+const kind: "local" | "cost" | "facebook" = guide.landing;
+const hero = guide.hero;
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+const shots = import.meta.glob<{ default: ImageMetadata }>("../assets/work/*.jpg", { eager: true });
+const img = (key: string, which: "desk" | "phone") => shots[`../assets/work/${key}-${which}.jpg`]?.default;
+const nearby = WORK.filter((w) => w.tags.some((t) => /, (WA|OR)$/.test(t)));
+const others = GUIDES.filter((g) => g.slug !== guide.slug);
+const heroDesk = img("tidland", "desk")!;
+const heroPhone = img("canby", "phone")!;
+
+const schema = [
+  {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: guide.h1,
+    description: guide.description,
+    inLanguage: "en-US",
+    isPartOf: { "@id": `${SITE}/#website` },
+    about: { "@id": `${SITE}/#business` },
+    author: { "@id": `${SITE}/#blake` },
+  },
+  {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    mainEntity: guide.faq.map((f: { q: string; a: string }) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+
+/** Per-page wording for the form band and the founder strip. */
+const FORM = {
+  local: {
+    h: "Start your website.",
+    lede: "Tell me a little about your business. A few lines is plenty. I reply within one business day with honest next steps, never a hard sell.",
+    ph: "Example: We're a family auto shop in east Vancouver. People keep asking if we have a website. We want them to see our services and call us.",
+  },
+  cost: {
+    h: "Want this price for your business?",
+    lede: "Tell me what you do and what the site should do for you. I reply within one business day with a plain yes, a question or a quick call time.",
+    ph: "Example: I run a small landscaping company in Portland. I need a simple site with my services, photos and a way to request a quote.",
+  },
+  facebook: {
+    h: "Ready for a site you own?",
+    lede: "Keep your Facebook page. Tell me about your business and I will show you what a simple site could do alongside it.",
+    ph: "Example: I run a bakery out of a small shop. Everything is on Facebook right now. I want people to find my hours, menu and phone number.",
+  },
+}[kind];
+
+const WHO = {
+  local: "I live and work in Vancouver, Washington, and I build every site myself. You email me, I answer. No account managers, no hand-offs.",
+  cost: "JustAWeb is me. I design and build every site myself, so the price stays low and the person you talk to is the person doing the work.",
+  facebook: "JustAWeb is me. I build every site myself and I will tell you honestly whether a site is the right next step for your business.",
+}[kind];
+
+const SECTION_ICONS: Record<string, string[]> = {
+  "What it does not do": ["Lock", "SearchX", "Bot"],
+};
+---
+<Base title={guide.title} description={guide.description} schema={schema}>
+  <header class="lp-header">
+    <div class="wrap lp-header__row">
+      <a class="brand" href="/" aria-label="justaweb.agency home">
+        <span class="brand__mark" aria-hidden="true">j</span>
+        <span class="brand__name">justaweb<span class="brand__tld">.agency</span></span>
+      </a>
+      <div class="lp-header__actions">
+        <a class="lp-header__mail" href={`mailto:${CONTACT.email}`}><Icon name="Mail" size={18} /> {CONTACT.email}</a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark theme">
+          <Icon name="Sun" size={20} class="i-sun" />
+          <Icon name="Moon" size={20} class="i-moon" />
+        </button>
+        <a class="btn btn--sm" href="#start">Start my website</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO ------------------------------------------------------------------- -->
+    <section class={`lp-hero lp-hero--${kind}`}>
+      <div class="wrap lp-hero__grid">
+        <div class="lp-hero__copy">
+          <p class="eyebrow">{guide.eyebrow}</p>
+          <h1 class="lp-hero__title">{guide.h1}</h1>
+          <p class="lede lp-hero__answer">{guide.answer}</p>
+          <div class="lp-hero__ctas">
+            <a class="btn" href="#start">Start my website <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost" href={hero.secondary.href}>{hero.secondary.label}</a>
+          </div>
+          <ul class="checks" aria-label="The short version">
+            {hero.checks.map((c: string) => <li>{c}</li>)}
+          </ul>
+        </div>
+
+        <div class="lp-hero__visual">
+          {kind === "local" && (
+            <div class="lv" aria-label="A recent local site, on a desktop and on a phone">
+              <figure class="browser">
+                <div class="browser__bar" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                  <div class="browser__url"><span class="browser__type"><span class="browser__text">{hero.domain}</span></span></div>
+                </div>
+                <Picture
+                  src={heroDesk}
+                  formats={["avif", "webp"]}
+                  widths={[480, 720, 960, 1200]}
+                  sizes="(min-width: 1100px) 560px, (min-width: 960px) 46vw, 92vw"
+                  alt="Tidland Audio homepage: vintage gear repairs and modifications, a Vancouver, WA client"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+              </figure>
+              <figure class="phone">
+                <Picture
+                  src={heroPhone}
+                  formats={["avif", "webp"]}
+                  widths={[200, 320, 400]}
+                  sizes="(min-width: 960px) 170px, 34vw"
+                  alt="Holy Trinity Church homepage on a phone, a Canby, OR client"
+                />
+              </figure>
+              <span class="chip chip--a"><Icon name="MapPin" size={16} /> Vancouver, WA</span>
+              <span class="chip chip--b"><Icon name="MapPin" size={16} /> Portland, OR</span>
+            </div>
+          )}
+
+          {kind === "cost" && (
+            <div class="rcpt-wrap">
+              <div class="rcpt" role="group" aria-label={`What the ${usd(PRICING.site)} covers`}>
+                <div class="rcpt__top"><span class="rcpt__brand">justaweb.agency</span><span class="rcpt__sub">Your website, itemized</span></div>
+                <ul class="rcpt__rows">
+                  {[
+                    "Custom design for your business",
+                    "Mobile-first and fast loading",
+                    "Contact form, tap-to-call, map and hours",
+                    "Google-ready SEO basics",
+                    "Built to be found in AI search",
+                    "Help with your domain, in your name",
+                    "You own all code and files",
+                  ].map((r) => <li><span>{r}</span><span class="rcpt__ok"><Icon name="Check" size={14} strokeWidth={3} /><span class="visually-hidden">Included</span></span></li>)}
+                </ul>
+                <div class="rcpt__total"><span>One flat price</span><strong>{usd(PRICING.site)}</strong></div>
+                <div class="rcpt__split" aria-label="Half to start, half before launch">
+                  <span><b>{usd(PRICING.site / 2)}</b> to start</span>
+                  <span><b>{usd(PRICING.site / 2)}</b> before launch</span>
+                </div>
+                <div class="rcpt__edge" aria-hidden="true"></div>
+              </div>
+              <p class="rcpt__note"><Icon name="CalendarClock" size={18} /> Optional hosting: {usd(PRICING.hosting)} a year. Cancel anytime.</p>
+            </div>
+          )}
+
+          {kind === "facebook" && (
+            <div class="vs" role="group" aria-label="A Facebook page compared with a website you own">
+              <article class="vs__card vs__card--rent">
+                <span class="vs__tag"><Icon name="Lock" size={15} /> Rented</span>
+                <h2 class="vs__h">Your Facebook page</h2>
+                <ul>
+                  <li>Layout and rules set by someone else</li>
+                  <li>Who sees your posts is not up to you</li>
+                  <li>Little for Google and AI tools to read</li>
+                </ul>
+              </article>
+              <span class="vs__mid" aria-hidden="true">vs</span>
+              <article class="vs__card vs__card--own">
+                <span class="vs__tag"><Icon name="KeyRound" size={15} /> Owned</span>
+                <h2 class="vs__h">Your website</h2>
+                <ul>
+                  <li>Your code, your files, your domain</li>
+                  <li>Hours, phone and services machines can read</li>
+                  <li>No required monthly fees</li>
+                </ul>
+              </article>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- BODY ------------------------------------------------------------------- -->
+    {guide.sections.map((s: any) => {
+      const icons = SECTION_ICONS[s.h];
+      const wide = s.workNearby || s.compare || s.steps || s.timeline || icons;
+      return (
+        <section class:list={["lp-sec", wide && "lp-sec--wide", s.source && "lp-sec--stat"]} id={s.id}>
+          <div class="wrap lp-sec__grid">
+            <div class="lp-sec__head reveal">
+              <h2 class="lp-h2">{s.h}</h2>
+            </div>
+            <div class="lp-sec__body">
+              {s.p && !s.source && s.p.map((t: string) => <p class="lp-p reveal">{t}</p>)}
+
+              {s.source && (
+                <div class="stat reveal">
+                  <span class="stat__n" aria-hidden="true">{AI_SEARCH.stat.value}</span>
+                  <div>
+                    <p class="stat__t">{s.p[0]}</p>
+                    <p class="stat__src"><a href={s.source} rel="noopener" target="_blank">Read the survey</a></p>
+                  </div>
+                </div>
+              )}
+
+              {s.ul && !icons && (
+                <ul class="tick-grid">
+                  {s.ul.map((t: string) => <li class="reveal">{t}</li>)}
+                </ul>
+              )}
+              {s.ul && icons && (
+                <ul class="gaps">
+                  {s.ul.map((t: string, i: number) => (
+                    <li class="gap card lift reveal">
+                      <span class="icon-tile icon-tile--sm"><Icon name={icons[i]} size={22} /></span>
+                      <p>{t}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {s.timeline && (
+                <ol class="tl">
+                  <li class="tl__i reveal"><span class="tl__dot" aria-hidden="true"></span><b>{usd(PRICING.site / 2)}</b><span>to start</span></li>
+                  <li class="tl__i reveal"><span class="tl__dot" aria-hidden="true"></span><b>Review</b><span>a private link to the real site as it comes together</span></li>
+                  <li class="tl__i reveal"><span class="tl__dot" aria-hidden="true"></span><b>{usd(PRICING.site / 2)}</b><span>before launch</span></li>
+                  <li class="tl__i tl__i--end reveal"><span class="tl__dot" aria-hidden="true"></span><b>Live</b><span>most sites in 4 to 6 weeks</span></li>
+                </ol>
+              )}
+
+              {s.compare && (
+                <div class="cmp reveal" role="region" aria-label="How JustAWeb compares" tabindex="0">
+                  <table>
+                    <thead>
+                      <tr>
+                        <td></td>
+                        {COMPARE.columns.map((c, i) => <th scope="col" class:list={[i === 2 && "cmp__us"]}>{c}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {COMPARE.rows.map((r) => (
+                        <tr>
+                          <th scope="row">{r.label}</th>
+                          {r.values.map((v, i) => <td data-label={COMPARE.columns[i]} class:list={[i === 2 && "cmp__us"]}>{v}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {s.steps && (
+                <ol class="steps">
+                  {STEPS.map((st) => (
+                    <li class="step reveal">
+                      <span class="step__n" aria-hidden="true"></span>
+                      <h3>{st.title}</h3>
+                      <p>{st.body}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              {s.workNearby && (
+                <>
+                  <p class="lp-p reveal">Real sites for local owners, live today:</p>
+                  <ul class="proof">
+                    {nearby.map((w) => (
+                      <li class="reveal">
+                        <a class="proof__card" href={w.url} target="_blank" rel="noopener">
+                          <div class="proof__media">
+                            {img(w.key, "desk") && <Picture class="proof__desk" src={img(w.key, "desk")!} formats={["avif", "webp"]} widths={[400, 640, 880]} sizes="(min-width: 960px) 420px, 92vw" alt={`${w.name} website on a desktop screen`} />}
+                            {img(w.key, "phone") && <Picture class="proof__phone" src={img(w.key, "phone")!} formats={["avif", "webp"]} widths={[160, 280]} sizes="120px" alt="" role="presentation" />}
+                          </div>
+                          <div class="proof__body">
+                            <h3>{w.name}</h3>
+                            <p class="proof__tags">{w.tags.filter((t) => /, (WA|OR)$/.test(t)).join(", ")}</p>
+                            <p>{w.blurb}</p>
+                            <span class="proof__link">Visit {new URL(w.url).hostname} <Icon name="ArrowUpRight" size={16} /><span class="visually-hidden">(opens in a new tab)</span></span>
+                          </div>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="lp-p reveal">More recent work is on the <a href="/#work">home page</a>.</p>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    })}
+
+    <!-- Proof on pages whose body does not already show work. -->
+    {kind !== "local" && (
+      <section class="lp-sec lp-sec--wide" id="work">
+        <div class="wrap lp-sec__grid">
+          <div class="lp-sec__head reveal"><h2 class="lp-h2">Real sites, live today</h2></div>
+          <div class="lp-sec__body">
+            <ul class="proof">
+              {nearby.map((w) => (
+                <li class="reveal">
+                  <a class="proof__card" href={w.url} target="_blank" rel="noopener">
+                    <div class="proof__media">
+                      {img(w.key, "desk") && <Picture class="proof__desk" src={img(w.key, "desk")!} formats={["avif", "webp"]} widths={[400, 640, 880]} sizes="(min-width: 960px) 420px, 92vw" alt={`${w.name} website on a desktop screen`} />}
+                      {img(w.key, "phone") && <Picture class="proof__phone" src={img(w.key, "phone")!} formats={["avif", "webp"]} widths={[160, 280]} sizes="120px" alt="" role="presentation" />}
+                    </div>
+                    <div class="proof__body">
+                      <h3>{w.name}</h3>
+                      <p class="proof__tags">{w.tags.filter((t) => /, (WA|OR)$/.test(t)).join(", ")}</p>
+                      <p>{w.blurb}</p>
+                      <span class="proof__link">Visit {new URL(w.url).hostname} <Icon name="ArrowUpRight" size={16} /><span class="visually-hidden">(opens in a new tab)</span></span>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Who builds it -->
+    <section class="who">
+      <div class="wrap who__row reveal">
+        <Picture
+          class="who__photo"
+          src={blakePhoto}
+          formats={["avif", "webp"]}
+          widths={[160, 240, 320]}
+          sizes="140px"
+          alt="Blake Goble, who builds every JustAWeb site"
+        />
+        <div>
+          <p class="eyebrow">Who builds it</p>
+          <p class="who__text">{WHO}</p>
+          <p class="who__sign">Blake Goble, JustAWeb</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="lp-sec" id="faq">
+      <div class="wrap lp-sec__grid">
+        <div class="lp-sec__head reveal"><h2 class="lp-h2">Common questions</h2></div>
+        <div class="lp-sec__body faq">
+          {guide.faq.map((f: { q: string; a: string }) => (
+            <details class="qa">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FORM ------------------------------------------------------------------- -->
+    <section class="contact" id="start">
+      <div class="wrap contact__grid">
+        <div class="contact__intro reveal">
+          <p class="eyebrow">Start here</p>
+          <h2 class="lp-h2">{FORM.h}</h2>
+          <p class="lede">{FORM.lede}</p>
+          <ol class="next">
+            <li><span><strong>You send this form.</strong> Takes about a minute.</span></li>
+            <li><span><strong>I reply {CONTACT.responseTime}</strong> with questions or a quick call time.</span></li>
+            <li><span><strong>You decide.</strong> Nothing is owed until you say go, then it is {usd(PRICING.site)} flat, half up front.</span></li>
+          </ol>
+          <p class="contact__alt"><Icon name="Mail" size={18} /> Rather email? <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
+        </div>
+
+        <form class="form card reveal" name="contact" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-contact-form>
+          <input type="hidden" name="form-name" value="contact" />
+          <p class="visually-hidden" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+          <div class="form__row">
+            <div class="field"><label for="lp-name">Your name</label><input id="lp-name" name="name" type="text" autocomplete="name" required /></div>
+            <div class="field"><label for="lp-email">Email</label><input id="lp-email" name="email" type="email" autocomplete="email" inputmode="email" required /></div>
+          </div>
+          <div class="field"><label for="lp-business">Business name <span class="opt">optional</span></label><input id="lp-business" name="business" type="text" autocomplete="organization" /></div>
+          <div class="field">
+            <label for="lp-message">What does your business do, and what should the site do for you?</label>
+            <textarea id="lp-message" name="message" rows="4" required placeholder={FORM.ph}></textarea>
+          </div>
+          <button class="btn form__submit" type="submit">Send it <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="form__fine">No spam, no newsletter. Your details are only used to reply to you. <a href="/privacy">Privacy policy</a></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lp-footer">
+    <div class="wrap lp-footer__row">
+      <p><a class="lp-footer__brand" href="/">justaweb<span>.agency</span></a> Simple, fast websites for small businesses. Based in Vancouver, WA.</p>
+      <p>Mail: {MAILING.line}</p>
+      <ul>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/">Home</a></li>
+        {others.map((g: any) => <li><a href={guideUrl(g)}>{g.short}</a></li>)}
+      </ul>
+    </div>
+  </footer>
+
+  <div class="sticky-cta">
+    <a class="btn" href="#start">Start my website</a>
+    <a class="btn btn--ghost sticky-cta__mail" href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`}><Icon name="Mail" size={20} /></a>
+  </div>
+</Base>
+
+<script>
+  // Theme toggle (same storage key as the homepage).
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch {}
+  });
+
+  // Fire the Google Ads lead conversion, then submit (same as components/Contact.astro).
+  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+  form?.addEventListener("submit", (e) => {
+    if (!form.checkValidity()) return;
+    const send = (window as any).gtagSendConversionEvent as undefined | ((cb: () => void) => void);
+    if (typeof send !== "function") return;
+    e.preventDefault();
+    const btn = form.querySelector<HTMLButtonElement>("button[type=submit]");
+    if (btn) { btn.disabled = true; btn.textContent = "Sending..."; }
+    let done = false;
+    const go = () => { if (!done) { done = true; form.submit(); } };
+    send(go);
+    setTimeout(go, 2500);
+  });
+</script>
+
+<style>
+  /* ---- Header: logo, email, one button ---- */
+  .lp-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .lp-header__row { min-height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; letter-spacing: -0.02em; font-size: 1.125rem; }
+  .brand__mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--ink); color: var(--bg); font-weight: 800; }
+  .brand__tld { color: var(--muted); font-weight: 600; }
+  .lp-header__actions { display: flex; align-items: center; gap: 12px; }
+  .lp-header__mail { display: none; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; color: var(--ink-2); }
+  .lp-header__mail:hover { color: var(--accent); }
+  @media (min-width: 900px) { .lp-header__mail { display: inline-flex; } }
+  /* Phones: the sticky bar at the bottom carries the button, so the header stays one slim row. */
+  @media (max-width: 720px) { .lp-header__actions .btn { display: none; } }
+  .icon-btn { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  .icon-btn:hover { background: var(--surface); }
+  .icon-btn :global(.i-moon) { display: none; }
+  :global([data-theme="dark"]) .icon-btn :global(.i-sun) { display: none; }
+  :global([data-theme="dark"]) .icon-btn :global(.i-moon) { display: block; }
+
+  /* ---- Hero ---- */
+  .lp-hero { position: relative; padding-block: clamp(28px, 5vw, 64px) var(--section); overflow: clip; }
+  .lp-hero::before { content: ""; position: absolute; inset: -20% -10% auto 40%; height: 120%; background: radial-gradient(closest-side, var(--accent-soft), transparent 70%); opacity: 0.9; pointer-events: none; z-index: -1; }
+  .lp-hero__grid { display: grid; gap: clamp(32px, 5vw, 56px); align-items: center; }
+  @media (min-width: 960px) { .lp-hero__grid { grid-template-columns: 1.05fr 0.95fr; } }
+  .lp-hero__title { font-size: clamp(2.25rem, 1.4rem + 3.6vw, 3.75rem); letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+  .lp-hero__answer { margin-top: 20px; max-width: 36em; }
+  .lp-hero__ctas { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .checks { margin: 24px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  .checks li { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9375rem; color: var(--ink-2); }
+  .checks li::before, .tick-grid li::before {
+    content: ""; width: 18px; height: 18px; border-radius: 50%; flex: none;
+    background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;
+  }
+
+  /* Local hero: the homepage's browser and phone frames, plus two place chips. */
+  .lv { position: relative; padding-bottom: 28px; padding-right: clamp(24px, 8vw, 64px); }
+  .browser { position: relative; margin: 0; border-radius: var(--radius); overflow: hidden; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); transform: rotate(-1deg); }
+  .browser__bar { position: relative; display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+  .browser__bar > span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .browser__url { margin-left: 10px; flex: 1; max-width: 260px; padding: 4px 12px; border-radius: 999px; background: var(--bg); color: var(--muted); font: 500 0.75rem/1.4 var(--mono); white-space: nowrap; overflow: hidden; }
+  .browser :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .browser__type { position: relative; display: inline-block; }
+  .phone { position: absolute; right: 0; bottom: 0; width: clamp(110px, 28%, 170px); margin: 0; border-radius: 26px; padding: 7px; background: #0d0e11; box-shadow: var(--shadow-lg); transform: rotate(3deg); }
+  .phone :global(img) { width: 100%; aspect-ratio: 9 / 18.5; object-fit: cover; object-position: top; border-radius: 20px; }
+  .chip { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); font-weight: 700; font-size: 0.875rem; }
+  .chip :global(.icon) { color: var(--accent); }
+  .chip--a { top: -20px; right: 22%; transform: rotate(-3deg); }
+  .chip--b { bottom: 4px; left: 10%; transform: rotate(2deg); }
+
+  /* Cost hero: an itemized receipt with a torn bottom edge, and a sticky-note price add-on. */
+  .rcpt-wrap { position: relative; max-width: 440px; margin-inline: auto; padding-bottom: 48px; }
+  .rcpt { position: relative; background: var(--surface); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; box-shadow: var(--shadow-lg); padding: clamp(20px, 3vw, 28px); transform: rotate(1.2deg); }
+  .rcpt__top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding-bottom: 14px; border-bottom: 2px dashed var(--line); }
+  .rcpt__brand { font: 800 1rem/1 var(--font); letter-spacing: -0.02em; }
+  .rcpt__sub { font: 600 0.75rem/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .rcpt__rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+  .rcpt__rows li { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--ink-2); font-size: 0.9375rem; }
+  .rcpt__ok { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); color: #fff; flex: none; }
+  .rcpt__total { margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
+  .rcpt__total strong { font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem); letter-spacing: -0.04em; color: var(--accent); line-height: 1; }
+  .rcpt__split { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8125rem; font-weight: 600; text-align: center; }
+  .rcpt__split span { padding: 8px 6px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); }
+  .rcpt__split b { color: var(--ink); font-size: 1rem; display: block; }
+  .rcpt__edge { position: absolute; left: -1px; right: -1px; bottom: -12px; height: 12px; transform: none;
+    background:
+      linear-gradient(135deg, var(--surface) 50%, transparent 50%) 0 0 / 16px 12px repeat-x,
+      linear-gradient(225deg, var(--surface) 50%, transparent 50%) 0 0 / 16px 12px repeat-x;
+    filter: drop-shadow(0 2px 1px rgb(21 23 28 / 0.12)); }
+  .rcpt__note { position: absolute; right: -6px; bottom: 0; display: inline-flex; align-items: center; gap: 8px; max-width: 280px; padding: 12px 16px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 0.9375rem; box-shadow: var(--shadow-lg); transform: rotate(-3deg); }
+  @media (max-width: 520px) { .rcpt__note { position: relative; right: auto; bottom: auto; margin: 22px 0 0 auto; display: flex; } }
+
+  /* Facebook hero: rented versus owned. */
+  .vs { display: grid; gap: 14px; position: relative; }
+  @media (min-width: 640px) and (max-width: 959px) { .vs { grid-template-columns: 1fr 1fr; } }
+  .vs__card { padding: clamp(20px, 2.6vw, 28px); border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
+  .vs__card ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; color: var(--ink-2); }
+  .vs__card li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+  .vs__card li::before { content: ""; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; }
+  .vs__tag { display: inline-flex; align-items: center; gap: 6px; font: 700 0.75rem/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; }
+  .vs__h { margin-top: 12px; font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem); }
+  .vs__card--rent { background: var(--surface-2); border-style: dashed; transform: rotate(-1deg); }
+  .vs__card--rent .vs__tag { background: var(--line); color: var(--ink-2); }
+  .vs__card--rent li::before { background: color-mix(in srgb, var(--muted) 35%, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7 7 17' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/11px no-repeat; }
+  .vs__card--own { border: 2px solid var(--ink); box-shadow: var(--shadow-lg); transform: rotate(0.8deg) translateY(-2px); }
+  .vs__card--own .vs__tag { background: var(--accent); color: var(--accent-ink); }
+  .vs__card--own li { color: var(--ink); font-weight: 600; }
+  .vs__card--own li::before { background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; }
+  .vs__mid { justify-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 800; z-index: 1; margin-block: -22px; }
+  @media (min-width: 640px) and (max-width: 959px) { .vs__mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; } }
+
+  /* Hero motion: settle on load, like the homepage. Rest state is the static design. */
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-hero__copy .eyebrow { animation: l-fade 0.6s var(--ease-out) backwards; }
+    .lp-hero__title { animation: l-settle 0.8s var(--ease-out) backwards; }
+    .lp-hero__answer { animation: l-settle 0.8s var(--ease-out) 120ms backwards; }
+    .lp-hero__ctas { animation: l-fade 0.7s var(--ease-out) 240ms backwards; }
+    .checks { animation: l-fade 0.7s var(--ease-out) 320ms backwards; }
+    .browser { animation: l-tilt 1s var(--ease-out) 120ms backwards; }
+    .phone { animation: l-phone 0.9s var(--ease-out) 450ms backwards, l-bob 6s ease-in-out 1.6s infinite; }
+    .chip--a { animation: l-fade 0.7s var(--ease-out) 700ms backwards, l-bob2 7s ease-in-out 1.4s infinite; }
+    .chip--b { animation: l-fade 0.7s var(--ease-out) 900ms backwards, l-bob2 8s ease-in-out 2s infinite; }
+    .browser__text { animation: l-type 0.8s steps(16, end) 0.6s backwards; }
+    .rcpt { animation: l-rcpt 0.9s var(--ease-out) 150ms backwards; }
+    .rcpt__rows li { animation: l-fade 0.5s var(--ease-out) backwards; }
+    .rcpt__rows li:nth-child(1) { animation-delay: 400ms; } .rcpt__rows li:nth-child(2) { animation-delay: 480ms; }
+    .rcpt__rows li:nth-child(3) { animation-delay: 560ms; } .rcpt__rows li:nth-child(4) { animation-delay: 640ms; }
+    .rcpt__rows li:nth-child(5) { animation-delay: 720ms; } .rcpt__rows li:nth-child(6) { animation-delay: 800ms; }
+    .rcpt__rows li:nth-child(7) { animation-delay: 880ms; }
+    .rcpt__total { animation: l-fade 0.6s var(--ease-out) 1000ms backwards; }
+    .rcpt__split { animation: l-fade 0.6s var(--ease-out) 1150ms backwards; }
+    .rcpt__note { animation: l-note 0.7s var(--ease-out) 1400ms backwards; }
+    .vs__card--rent { animation: l-fade 0.7s var(--ease-out) 150ms backwards; }
+    .vs__card--own { animation: l-fade 0.7s var(--ease-out) 450ms backwards; }
+    .vs__mid { animation: l-pop 0.5s var(--ease-out) 350ms backwards; }
+    .lv:hover .browser { transform: rotate(0deg) translateY(-4px); transition: transform 0.5s var(--ease-out); }
+    @keyframes l-fade { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes l-settle { from { transform: translateY(0.3em); } }
+    @keyframes l-tilt { from { transform: translateY(24px) rotate(0.5deg) scale(0.97); } }
+    @keyframes l-phone { from { opacity: 0; transform: translateY(48px) rotate(9deg); } }
+    @keyframes l-bob { 50% { transform: rotate(3deg) translateY(-8px); } }
+    @keyframes l-bob2 { 50% { translate: 0 -6px; } }
+    @keyframes l-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes l-rcpt { from { opacity: 0; transform: translateY(-30px) rotate(-2deg); } }
+    @keyframes l-note { from { opacity: 0; transform: translateY(20px) rotate(4deg) scale(0.9); } }
+    @keyframes l-pop { from { opacity: 0; transform: scale(0.4); } 60% { transform: scale(1.12); } }
+  }
+
+  /* ---- Body sections: heading in a left column, content on the right ---- */
+  .lp-sec { padding-block: var(--section); }
+  .lp-sec:nth-of-type(even) { background: var(--surface-2); }
+  .lp-sec__grid { display: grid; gap: clamp(16px, 3vw, 28px); }
+  @media (min-width: 960px) {
+    .lp-sec__grid { grid-template-columns: 0.7fr 1.3fr; gap: 56px; align-items: start; }
+    .lp-sec__head { position: sticky; top: calc(var(--header-h) + 28px); }
+    .lp-sec--wide .lp-sec__grid { grid-template-columns: 1fr; gap: var(--head-gap); }
+    .lp-sec--wide .lp-sec__head { position: static; }
+  }
+  .lp-h2 { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.625rem); letter-spacing: -0.03em; text-wrap: balance; }
+  .lp-p { color: var(--ink-2); max-width: 44em; }
+  .lp-p + .lp-p { margin-top: 14px; }
+  .lp-sec :global(a:not(.btn):not(.proof__card)) { color: var(--accent); font-weight: 600; }
+
+  .tick-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px 28px; }
+  @media (min-width: 640px) { .tick-grid { grid-template-columns: 1fr 1fr; } }
+  .tick-grid li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; color: var(--ink); font-weight: 600; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
+  .tick-grid li::before { margin-top: 3px; }
+
+  .gaps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  @media (min-width: 760px) { .gaps { grid-template-columns: repeat(3, 1fr); } }
+  .gap { display: grid; gap: 14px; align-content: start; }
+  .gap p { color: var(--ink-2); }
+
+  .stat { display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 3vw, 28px); align-items: center; padding: var(--pad-card); border-radius: var(--radius-lg); background: var(--ink); color: var(--bg); }
+  .stat__n { font-size: clamp(3.25rem, 2rem + 6vw, 5.5rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; color: var(--accent); }
+  :global([data-theme="dark"]) .stat { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+  .stat__t { font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem); }
+  .stat__src { margin-top: 10px; font-size: 0.875rem; }
+  .stat :global(a) { color: var(--accent) !important; }
+  @media (max-width: 520px) { .stat { grid-template-columns: 1fr; } }
+
+  /* Comparison: a real table on desktop, stacked cards on phones. */
+  .cmp { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
+  .cmp table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  .cmp th, .cmp td { padding: 16px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .cmp thead th { font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .cmp tbody th { font-weight: 700; }
+  .cmp tbody tr:last-child th, .cmp tbody tr:last-child td { border-bottom: 0; }
+  .cmp .cmp__us { background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface)); font-weight: 700; color: var(--ink); border-inline: 2px solid var(--accent); }
+  .cmp thead .cmp__us { color: var(--accent); border-top: 2px solid var(--accent); border-radius: 12px 12px 0 0; }
+  .cmp tbody tr:last-child .cmp__us { border-bottom: 2px solid var(--accent); }
+  @media (max-width: 639px) {
+    .cmp { overflow: visible; border: 0; background: none; }
+    .cmp table, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; min-width: 0; width: auto; }
+    .cmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cmp tbody tr { margin-bottom: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .cmp tbody th { background: var(--surface-2); border-bottom: 1px solid var(--line); }
+    .cmp td { display: flex; justify-content: space-between; gap: 16px; padding: 12px 18px; }
+    .cmp td::before { content: attr(data-label); color: var(--muted); font-weight: 600; font-size: 0.875rem; }
+    .cmp .cmp__us { border-inline: 0; }
+    .cmp tbody tr:last-child .cmp__us { border-bottom: 0; }
+  }
+
+  /* Payment timeline */
+  .tl { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 22px; position: relative; }
+  .tl__i { position: relative; display: grid; gap: 4px; padding-left: 34px; }
+  .tl__i b { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); letter-spacing: -0.03em; line-height: 1; }
+  .tl__i span:not(.tl__dot) { color: var(--ink-2); max-width: 16em; }
+  .tl__dot { position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); z-index: 1; }
+  .tl__i--end .tl__dot { background: var(--ok); border-color: var(--ok); }
+  .tl__i::before { content: ""; position: absolute; left: 9px; top: 24px; bottom: -22px; width: 2px; background: var(--line); }
+  .tl__i--end::before { display: none; }
+  @media (min-width: 800px) {
+    .tl { grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .tl__i { padding: 38px 0 0; }
+    .tl__dot { top: 0; }
+    .tl__i::before { left: 24px; right: -24px; top: 9px; bottom: auto; width: auto; height: 2px; }
+  }
+
+  /* Steps */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: s; }
+  @media (min-width: 800px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+  .step { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; row-gap: 10px; align-items: center; padding: var(--pad-card); border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+  .step__n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 800; }
+  .step__n::before { content: counter(s); }
+  .step h3 { font-size: 1.1875rem; }
+  .step p { grid-column: 1 / -1; color: var(--ink-2); }
+
+  /* Proof cards */
+  .proof { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(16px, 2.5vw, 28px); }
+  @media (min-width: 720px) { .proof { grid-template-columns: 1fr 1fr; } }
+  .proof__card { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+  .proof__card:hover, .proof__card:focus-visible { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--ink) 25%, var(--line)); }
+  .proof__media { position: relative; background: var(--surface-2); padding: clamp(14px, 2.4vw, 22px) clamp(14px, 2.4vw, 22px) 0; overflow: hidden; }
+  .proof__media :global(.proof__desk) { width: 86%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border-radius: 10px 10px 0 0; box-shadow: var(--shadow-sm); transition: transform 0.4s ease; }
+  .proof__media :global(.proof__phone) { position: absolute; right: clamp(12px, 2.5vw, 22px); bottom: -18%; width: 24%; aspect-ratio: 9 / 18.5; object-fit: cover; object-position: top; border-radius: 16px; border: 5px solid #0d0e11; box-shadow: var(--shadow-lg); transition: transform 0.4s ease; }
+  .proof__card:hover :global(.proof__phone), .proof__card:focus-visible :global(.proof__phone) { transform: translateY(-10px) rotate(-2deg); }
+  .proof__card:hover :global(.proof__desk) { transform: scale(0.985); }
+  .proof__body { padding: var(--pad-card); display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .proof__body h3 { font-size: 1.375rem; }
+  .proof__body p { color: var(--ink-2); }
+  .proof__tags { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent) !important; }
+  .proof__link { margin-top: auto; padding-top: 8px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) {
+    .proof__card, .proof__media :global(img) { transition: none; }
+    .proof__card:hover, .proof__card:hover :global(img) { transform: none; }
+  }
+
+  /* Who builds it */
+  .who { padding-block: var(--section); background: var(--surface-2); }
+  .who__row { display: grid; grid-template-columns: auto 1fr; gap: clamp(18px, 4vw, 40px); align-items: center; max-width: 820px; }
+  .who__photo { width: clamp(96px, 18vw, 150px); aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 30%; border-radius: var(--radius); box-shadow: 0 0 0 5px var(--surface), 0 0 0 6px var(--line), var(--shadow-lg); transform: rotate(-2deg); }
+  .who__text { font-size: clamp(1.125rem, 1rem + 0.7vw, 1.4375rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+  .who__sign { margin-top: 12px; color: var(--muted); font-weight: 700; }
+
+  /* FAQ */
+  .faq { display: grid; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa:first-child { border-top: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; padding: 16px 0; font-weight: 700; font-size: 1.0625rem; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary::after { content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' stroke='%23888' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat; transition: transform 0.25s var(--ease-out); }
+  .qa[open] summary::after { transform: rotate(45deg); }
+  .qa summary:hover { color: var(--accent); }
+  .qa p { padding: 0 44px 18px 0; color: var(--ink-2); }
+  @media (prefers-reduced-motion: no-preference) { .qa[open] p { animation: l-fade 0.35s var(--ease-out); } }
+
+  /* Form band */
+  .contact { padding-block: var(--section); background: var(--ink); color: var(--bg); }
+  :global([data-theme="dark"]) .contact { background: var(--surface); color: var(--ink); border-top: 1px solid var(--line); }
+  .contact .eyebrow { color: var(--accent); }
+  .contact .lede { color: color-mix(in srgb, currentColor 78%, transparent); }
+  .contact__grid { display: grid; gap: clamp(32px, 5vw, 64px); align-items: start; }
+  @media (min-width: 960px) { .contact__grid { grid-template-columns: 0.9fr 1.1fr; } }
+  .next { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 16px; }
+  .next li { counter-increment: n; display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: center; color: color-mix(in srgb, currentColor 80%, transparent); }
+  .next li::before { content: counter(n); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 800; color: inherit; }
+  .next strong { color: inherit; }
+  .contact__alt { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: color-mix(in srgb, currentColor 80%, transparent); }
+  .contact__alt :global(.icon) { color: var(--accent); }
+  .contact__alt a { font-weight: 700; color: var(--accent); word-break: break-all; }
+  .form { display: grid; gap: 16px; padding: clamp(20px, 3vw, 32px); box-shadow: var(--shadow-lg); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); }
+  .form__row { display: grid; gap: 16px; }
+  @media (min-width: 640px) { .form__row { grid-template-columns: 1fr 1fr; } }
+  .field { display: grid; gap: 8px; min-width: 0; }
+  .field label { font-weight: 700; font-size: 0.9375rem; }
+  .opt { font-weight: 500; color: var(--muted); font-size: 0.8125rem; margin-left: 4px; }
+  .field input, .field textarea { width: 100%; min-height: 50px; padding: 12px 14px; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: var(--radius-sm); transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .field textarea { resize: vertical; min-height: 112px; line-height: 1.5; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 1; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .field input:user-invalid, .field textarea:user-invalid { border-color: #dc2626; }
+  .form__submit { width: 100%; margin-top: 4px; }
+  .form__submit:disabled { opacity: 0.7; cursor: progress; }
+  .form__fine { font-size: 0.875rem; color: var(--muted); text-align: center; }
+  .form__fine a { color: inherit; }
+
+  /* Minimal footer */
+  .lp-footer { padding-block: 32px; color: var(--muted); font-size: 0.9375rem; }
+  .lp-footer__row { display: grid; gap: 10px; }
+  .lp-footer__brand { color: var(--ink); font-weight: 800; text-decoration: none; }
+  .lp-footer__brand span { color: var(--muted); }
+  .lp-footer ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .lp-footer a { color: inherit; }
+  @media (max-width: 720px) { .lp-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); } }
+
+  /* Sticky CTA (phones) */
+  .sticky-cta { display: none; }
+  @media (max-width: 720px) {
+    .sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+    .sticky-cta .btn:first-child { flex: 1; }
+    .sticky-cta__mail { width: 52px; padding: 0; }
+  }
+</style>

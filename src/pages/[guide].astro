@@ -8,7 +8,7 @@
  * homepage could not. Static pages explicitly named in src/pages (privacy, thank-you and
  * so on) take priority over this route.
  */
-import Guide from "../layouts/Guide.astro";
+import Landing from "../layouts/Landing.astro";
 import { GUIDES } from "../data/guides.js";
 
 export function getStaticPaths() {
@@ -16,4 +16,4 @@ export function getStaticPaths() {
 }
 const { guide } = Astro.props;
 ---
-<Guide guide={guide} />
+<Landing guide={guide} />

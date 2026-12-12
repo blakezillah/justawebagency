@@ -12,7 +12,7 @@
  * rankings or AI answers, no competitor prices, no em dashes. FAQ items are looked up in
  * site.js by question so the answers stay word for word identical to the homepage.
  *
- * HOW: src/pages/[guide].astro renders each entry through src/layouts/Guide.astro.
+ * HOW: src/pages/[guide].astro renders each entry through src/layouts/Landing.astro.
  * Adding a guide means adding an object here; the sitemap, llms.txt and scripts/check-seo.mjs
  * pick it up automatically.
  */
@@ -32,6 +32,8 @@ export const GUIDES = [
     title: "How Much Does a Small Business Website Cost? | JustAWeb",
     description: `A custom small business website from JustAWeb is ${usd(PRICING.site)} one time, with optional hosting at ${usd(PRICING.hosting)} a year. What is included, how payment works and what costs extra.`,
     short: "Website cost",
+    landing: "cost",
+    hero: { checks: ["No required monthly fees", "You own the code", "Live in 4 to 6 weeks"], secondary: { label: "See recent work", href: "#work" } },
     eyebrow: "Pricing guide",
     h1: "How much does a small business website cost?",
     answer: `A custom small business website from JustAWeb costs ${usd(PRICING.site)}, one time. Half is due to start and half before launch. Hosting with ongoing text and photo changes is optional at ${usd(PRICING.hosting)} a year, and there are no required monthly fees. You own all of the code and files.`,
@@ -51,14 +53,17 @@ export const GUIDES = [
       },
       {
         h: "What can cost extra",
+        id: "extra",
         p: [
-          `Hosting with changes whenever you need them is optional: ${usd(PRICING.hosting)} a year, billed once a year, cancel anytime. You can also host the site anywhere you like.`,
+          `Optional hosting is ${usd(PRICING.hosting)} a year, billed once a year, cancel anytime. It includes changes whenever you need them, and you can also host the site anywhere you like.`,
           "WordPress sites, online stores and anything bigger than a small business site get a custom quote.",
         ],
       },
       { h: "How that compares", compare: true },
       {
-        h: "How payment and timing work",
+        h: "Two simple payments, and a live site in 4 to 6 weeks",
+        id: "payments",
+        timeline: true,
         p: [
           "Half to start, half before launch. Venmo or Zelle are fine. Most sites are live in 4 to 6 weeks, and rush delivery in 2 to 3 weeks is available.",
         ],
@@ -71,6 +76,8 @@ export const GUIDES = [
     title: "Do I Need a Website If I Have a Facebook Page? | JustAWeb",
     description: `A Facebook page is not a website you own. Why local businesses still need one, what it does for Google and AI search, and what a ${usd(PRICING.site)} site includes.`,
     short: "Facebook page or website?",
+    landing: "facebook",
+    hero: { checks: ["You own it, not a platform", "Found by Google and AI search", "No required monthly fees"], secondary: { label: "See what a site costs", href: "/how-much-does-a-small-business-website-cost" } },
     eyebrow: "Local business guide",
     h1: "Do I need a website if I have a Facebook page?",
     answer: "Yes, if you want customers to find you reliably. A Facebook page is useful, but you do not own it, and it gives Google and AI tools less to work with than a real site. A simple website you own, with your hours, phone number and services, is the most dependable way to be found and contacted.",
@@ -117,11 +124,13 @@ export const GUIDES = [
     title: "Vancouver WA and Portland Web Design, $1,000 Flat | JustAWeb",
     description: `JustAWeb builds custom websites for small businesses in Vancouver, WA and Portland, OR for ${usd(PRICING.site)} flat. Recent local work, what is included and how to start.`,
     short: "Vancouver and Portland",
+    landing: "local",
+    hero: { checks: ["$1,000 flat", "No required monthly fees", "You own every file"], secondary: { label: "See recent local work", href: "#work" }, domain: "tidlandaudio.com" },
     eyebrow: "Vancouver, WA and Portland, OR",
     h1: "Small business web design in Vancouver, WA and Portland, OR",
     answer: `JustAWeb is a web design business run by Blake Goble in Vancouver, Washington, building custom websites for small businesses in Vancouver, Portland and beyond. A site is ${usd(PRICING.site)} flat, most are live in 4 to 6 weeks, and you own every file.`,
     sections: [
-      { h: "Recent work near you", workNearby: true },
+      { h: "Recent work near you", id: "work", workNearby: true },
       {
         h: "What every site includes",
         ul: [
@@ -139,6 +148,7 @@ export const GUIDES = [
       },
       {
         h: "Where I work",
+        id: "where",
         p: ["Vancouver, WA, Portland, OR and beyond. Start with the short form or an email, and a quick call is free."],
       },
     ],

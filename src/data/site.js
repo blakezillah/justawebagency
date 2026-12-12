@@ -173,6 +173,7 @@ export const FAQ = [
  * Client testimonials, quoted verbatim from the original site. Blake confirmed on
  * 2026-09-25 that they are real and approved. Never edit a quote's wording; if a
  * client wants a change, get new text from them.
+ * Names are shown as first initial plus surname (Blake 2026-12-12).
  * The Makarios quote ("Luke G") is deliberately NOT here: Makarios is Blake's own
  * company, so an endorsement from it needs a material-connection disclosure (FTC
  * Endorsement Guides) before it can appear.
@@ -180,13 +181,13 @@ export const FAQ = [
 export const TESTIMONIALS = [
   {
     quote: "We needed a fast, professional website for our security consulting and training business. The fast, reliable website loads instantly and clearly communicates our mission of reducing victimization through real-world training. The site perfectly represents our expertise and makes it easy for clients to understand our services.",
-    name: "Jordan Lee",
+    name: "J. Lee",
     business: "Precision Safety Inc.",
     url: "https://precisionsafetyinc.com",
   },
   {
     quote: "Our firearms and tactical training school needed a website that showcases our 30+ years of experience and real operational expertise. The WordPress site makes it easy to update class schedules and training information, while maintaining fast performance. It effectively communicates our safety record and the quality of our instruction.",
-    name: "Jordan Weiss",
+    name: "J. Weiss",
     business: "International Tactical",
     url: "https://internationaltactical.com",
   },

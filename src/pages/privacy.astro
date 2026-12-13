@@ -18,7 +18,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { CONTACT, MAILING } from "../data/site.js";
 
-const UPDATED = "December 7, 2026";
+const UPDATED = "December 12, 2026";
 const mail = `mailto:${CONTACT.email}`;
 ---
 <Base
@@ -95,6 +95,7 @@ const mail = `mailto:${CONTACT.email}`;
         <li>You can block or delete cookies in your browser settings.</li>
         <li>You can opt out of Google Analytics with the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out browser add-on</a>.</li>
         <li>You can manage ad personalization in <a href="https://adssettings.google.com" rel="noopener">Google's ad settings</a>.</li>
+        <li><strong>Do Not Track.</strong> Some browsers send a "Do Not Track" signal. There is no common standard for responding to it, so this site does not change how it works when it receives one. You can still use the choices above.</li>
         <li>You can ask us to show you, correct or delete the information we hold about you by emailing <a href={mail}>{CONTACT.email}</a>. We will respond within 30 days.</li>
       </ul>
 
@@ -103,6 +104,15 @@ const mail = `mailto:${CONTACT.email}`;
         We keep contact messages and project records for as long as they are useful for your
         project or our business records, and delete them when you ask unless we must keep them
         by law. Our do-not-contact list is kept indefinitely so we can keep honoring it.
+      </p>
+
+      <h2>Visitors outside the United States</h2>
+      <p>
+        This site is run from Vancouver, Washington and is aimed at businesses in the Pacific
+        Northwest. If you visit from elsewhere, including the European Economic Area or the United
+        Kingdom, your information is handled in the United States. You can block analytics and
+        advertising cookies in your browser, and you can email <a href={mail}>{CONTACT.email}</a>
+        at any time to ask us to access, correct, delete or stop using your information.
       </p>
 
       <h2>Security</h2>

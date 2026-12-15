@@ -96,6 +96,14 @@
   status = 301
   force = false
 
+# Search Console listed /index.html as a duplicate of the homepage (2026-12-14). Send it to /.
+# The "/" rule below rewrites internally (200), so this does not loop.
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
 # Handle root
 [[redirects]]
   from = "/"
